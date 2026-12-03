@@ -1,0 +1,54 @@
+name: sledy
+services:
+  auth-db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_PASSWORD: ${AUTH_PASSWORD:?}
+      POSTGRES_DB: auth
+    ports: ["127.0.0.1:55432:5432"]
+    volumes: ["auth:/var/lib/postgresql/data"]
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "localhost", "-U", "postgres", "-d", "auth"]
+      interval: 2s
+      retries: 40
+  memory-db:
+    profiles: [full]
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_PASSWORD: ${MEMORY_PASSWORD:?}
+      POSTGRES_DB: memory
+    ports: ["127.0.0.1:55433:5432"]
+    volumes: ["memory:/var/lib/postgresql/data"]
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "localhost", "-U", "postgres", "-d", "memory"]
+      interval: 2s
+      retries: 40
+  redis:
+    profiles: [full]
+    image: redis:7-alpine
+    command: ["redis-server","--requirepass","${REDIS_PASSWORD:?}"]
+    ports: ["127.0.0.1:56379:6379"]
+  rabbitmq:
+    profiles: [full]
+    image: rabbitmq:4-management
+    hostname: rabbit
+    environment:
+      RABBITMQ_DEFAULT_USER: sledy
+      RABBITMQ_DEFAULT_PASS: ${QUEUE_PASSWORD:?}
+    ports: ["127.0.0.1:55672:5672","127.0.0.1:15672:15672"]
+    volumes: ["queue:/var/lib/rabbitmq"]
+  minio:
+    profiles: [full]
+    image: bitnamilegacy/minio@sha256:451fe6858cb770cc9d0e77ba811ce287420f781c7c1b806a386f6896471a349c
+    entrypoint: ["minio"]
+    command: server /bitnami/minio/data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: sledy
+      MINIO_ROOT_PASSWORD: ${STORAGE_PASSWORD:?}
+    ports: ["127.0.0.1:59000:9000","127.0.0.1:59001:9001"]
+    volumes: ["photos:/bitnami/minio/data"]
+volumes:
+  auth:
+  memory:
+  queue:
+  photos:

@@ -1,0 +1,13 @@
+fastapi>=0.115,<1
+uvicorn>=0.34,<1
+SQLAlchemy>=2,<3
+psycopg[binary]>=3.2,<4
+argon2-cffi
+pydantic[email]>=2,<3
+httpx
+python-dotenv
+celery>=5.5,<6
+redis
+minio
+Pillow
+python-multipart
